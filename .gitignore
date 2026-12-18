@@ -1,0 +1,36 @@
+# 应用包与构建产物
+Downer.app/
+*.app/
+__pycache__/
+*.pyc
+
+# 本地环境与引擎（不入仓）
+env/
+engine/
+vendor/
+reference/
+backup*/
+site-test-downloads/
+fixtures/
+
+# 第三方依赖
+node_modules/
+
+# 日志、测试文件与下载成品
+*.log
+*.mp4
+*.m4a
+*.mp3
+*.webm
+*.png
+!ui/**/*.png
+
+# Cookie 与凭据（绝不入仓）
+*cookie*
+*cookies*
+.env
+*.key
+*.pem
+
+# 系统文件
+.DS_Store
