@@ -12,10 +12,10 @@ mkdir -p "$C/MacOS" "$RES/ui" "$RES/bin" "$RES/lib" "$RES/runtime" "$RES/site-pa
 # --- 应用代码与界面 ---
 # 内置浏览器 Cookie 在运行时从本机 WKWebView 存储解析，不打包任何凭据。
 cp main.py "$RES/"
-cp ui/*.qml "$RES/ui/"
+cp ui/*.qml ui/Downer.png "$RES/ui/"
 ditto reference/image "$RES/ui/image"
-# 图标：保留包内已有图标，不再从 /Applications 原版复制
-[ -f "$RES/icon.icns" ] || echo "警告: $RES/icon.icns 不存在，请放入图标" >&2
+# 图标：随源码提供 Downer 专用图标，干净构建也会使用它。
+install -m 644 assets/downer-app-icon.icns "$RES/icon.icns"
 
 # --- Python 运行时（应用 3.15 / 引擎 3.14）---
 PY315_SRC="$(brew --prefix python@3.15)/Frameworks/Python.framework/Versions/3.15"
@@ -116,8 +116,8 @@ cat > "$C/Info.plist" <<'EOF'
 <key>CFBundleIdentifier</key><string>cn.yohal.DownerQt</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>icon.icns</string>
-<key>CFBundleShortVersionString</key><string>3.1.0</string>
-<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>3.2.0</string>
+<key>CFBundleVersion</key><string>6</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 </dict></plist>

@@ -12,7 +12,7 @@ from PySide6.QtCore import QObject,Signal,Property,Slot,QUrl,QProcess,QTimer,QPr
 from PySide6.QtWidgets import QApplication,QFileDialog
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtWebView import QtWebView
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QDesktopServices,QIcon
 root=Path(__file__).resolve().parent
 store=Path.home()/'Library/Application Support/DownerQt/state.json'
 # 自包含包布局：Downer.app/Contents/Resources/{runtime,bin,lib,site-packages,engine-site-packages}
@@ -346,6 +346,8 @@ if __name__=='__main__':
  QtWebView.initialize()
  app=QApplication(['Downer'])
  app.setApplicationName('Downer')
+ app.setApplicationVersion("3.2.0")
+ app.setWindowIcon(QIcon(str(root/"ui/Downer.png")))
  backend=Backend()
  engine=QQmlApplicationEngine()
  engine.rootContext().setContextProperty('api',backend)
