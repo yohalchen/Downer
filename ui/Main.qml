@@ -233,7 +233,7 @@ ApplicationWindow {
             }
         }
         Item { Layout.fillHeight: true }
-        Image { source: "Downer.png"; Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 43; Layout.preferredHeight: 43; mipmap: true }
+        Image { source: "image://brand/downer"; Layout.alignment: Qt.AlignHCenter; Layout.preferredWidth: 43; Layout.preferredHeight: 43; mipmap: true }
     }
     Item {
         id: workspace
@@ -291,7 +291,7 @@ ApplicationWindow {
                     Image {
                         width: Math.min(hero.height*.49,hero.width*.55); height: width; mipmap: true
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: hero.height*.36-height/2; source: "Downer.png"
+                        y: hero.height*.36-height/2; source: "image://brand/downer"
                     }
                     Column {
                         anchors.horizontalCenter: parent.horizontalCenter; y: parent.height*.635
@@ -493,7 +493,7 @@ ApplicationWindow {
                     }
                     Column {
                         visible: list.count===0; anchors.centerIn: parent; spacing: 16
-                        Image { source: "Downer.png"; width: 136; height: width; mipmap: true; anchors.horizontalCenter: parent.horizontalCenter }
+                        Image { source: "image://brand/downer"; width: 136; height: width; mipmap: true; anchors.horizontalCenter: parent.horizontalCenter }
                         Heading { text: filterIndex===0 ? "暂无下载任务" : "此分类暂无任务"; anchors.horizontalCenter: parent.horizontalCenter }
                         ActionBtn { text: "添加链接"; symbol: "link"; primary: true; anchors.horizontalCenter: parent.horizontalCenter; onClicked: win.paste("") }
                     }

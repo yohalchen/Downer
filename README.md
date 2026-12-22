@@ -1,6 +1,6 @@
-<p align="center"><img src="ui/Downer.png" width="108" height="108" alt="Downer 应用图标"></p>
+<p align="center"><img src="docs/downer-app-icon.png" width="108" height="108" alt="Downer 应用图标"></p>
 
-# Downer 3.2.0
+# Downer 3.2.0 · Build 8
 
 Downer 是为 Apple Silicon Mac 设计的视频与音频下载工具。在首页左侧选好格式和质量，点击中央的「粘贴链接」即可开始下载。右侧圆环显示已完成任务占全部任务的比例。
 
@@ -28,10 +28,10 @@ Downer 是为 Apple Silicon Mac 设计的视频与音频下载工具。在首页
 
 界面使用 PySide6 和 Qt Quick，下载引擎为 [yt-dlp](https://github.com/yt-dlp/yt-dlp)。请在 Apple Silicon Mac 上准备以下依赖。
 
-1. 安装 Xcode 命令行工具，用 Homebrew 准备 Python 3.15、Python 3.14、Deno 和 FFmpeg。动态库版本需与 [build.sh](build.sh) 中的路径匹配。
+1. 安装 Xcode 26 或更新版本（用于编译 Icon Composer 图标），并用 Homebrew 准备 Python 3.15、Python 3.14、Deno 和 FFmpeg。动态库版本需与 [build.sh](build.sh) 中的路径匹配。
 2. 准备 Python 3.15 环境 `env/`（PySide6 6.12）与 Python 3.14 环境 `engine/`（yt-dlp）。
 3. 将适配 macOS arm64 和引擎 Python 版本的 curl-cffi、cffi、pycparser wheel 放入 `vendor/curl-cffi/`。版本见构建脚本。
-4. 应用图标已经包含在仓库中。第三方站点图标需自行准备，按 [Main.qml](ui/Main.qml) 中的站点标识命名为 `<标识>-icon.svg`，放在 `reference/image/` 下。
+4. 原生图标（`assets/AppIcon.icon`）与应用内图标资源已经包含在仓库中。第三方站点图标需自行准备，按 [Main.qml](ui/Main.qml) 中的站点标识命名为 `<标识>-icon.svg`，放在 `reference/image/` 下。
 
 在仓库根目录执行以下命令。
 
@@ -40,6 +40,12 @@ bash build.sh
 ```
 
 构建脚本会组装自包含的 `Downer.app`。应用内置运行环境、下载引擎和媒体处理工具，运行时无需 Homebrew。仓库中的 [bgutil-ytdlp-pot-provider](https://github.com/Brainicism/bgutil-ytdlp-pot-provider) 保留了 [GPL-3.0 许可证](pot-provider/LICENSE)。
+
+## Build 8 更新
+
+- 使用 macOS 原生 Icon Composer 图标，移除系统额外灰色底板，统一 Finder 和 Dock 的外观。
+- 原生启动器在 Downer 进程内加载 Python 运行时，不再覆盖 Dock 图标。
+- 界面内的品牌图片读取原有图标资源，不再依赖重复的 Qt PNG 文件。
 
 ## 使用说明
 

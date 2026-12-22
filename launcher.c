@@ -1,7 +1,6 @@
 int _NSGetExecutablePath(char *buf, unsigned int *size);
-int execve(const char *path, char *const argv[], char *const envp[]);
+int Py_BytesMain(int argc, char **argv);
 int setenv(const char *name, const char *value, int overwrite);
-extern char **environ;
 static int slen(const char *s){int n=0;while(s[n])n++;return n;}
 static void scpy(char *d,const char *s){while(*s)*d++=*s++;*d=0;}
 static void scat(char *d,const char *s){scpy(d+slen(d),s);}
@@ -16,12 +15,12 @@ int main(int argc,char **argv){
  setenv("PYTHONNOUSERSITE","1",1);
  scpy(buf,res); scat(buf,"/lib"); setenv("DYLD_FALLBACK_LIBRARY_PATH",buf,1);
  scpy(buf,res); scat(buf,"/bin:/usr/bin:/bin:/usr/sbin:/sbin"); setenv("PATH",buf,1);
- char py[4096]; scpy(py,res); scat(py,"/runtime/python3.15/bin/python3.15");
+ char py[4096]; scpy(py,exe); scat(py,"/Downer");
  char mainpy[4096]; scpy(mainpy,res); scat(mainpy,"/main.py");
  char *args[64]; int a=0;
  args[a++]=py; args[a++]="-s"; args[a++]=mainpy;
  for(int k=1;k<argc && a<63;k++) args[a++]=argv[k];
  args[a]=0;
- execve(py,args,environ);
- return 1;
+ /* Embed Python in the original app process so LaunchServices keeps Downer identity. */
+ return Py_BytesMain(a,args);
 }

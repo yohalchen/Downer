@@ -12,10 +12,17 @@ mkdir -p "$C/MacOS" "$RES/ui" "$RES/bin" "$RES/lib" "$RES/runtime" "$RES/site-pa
 # --- 应用代码与界面 ---
 # 内置浏览器 Cookie 在运行时从本机 WKWebView 存储解析，不打包任何凭据。
 cp main.py "$RES/"
-cp ui/*.qml ui/Downer.png "$RES/ui/"
+cp ui/*.qml "$RES/ui/"
+# Remove stale duplicate from incremental builds; in-app images read icon.icns.
+rm -f "$RES/ui/Downer.png"
 ditto reference/image "$RES/ui/image"
 # 图标：随源码提供 Downer 专用图标，干净构建也会使用它。
 install -m 644 assets/downer-app-icon.icns "$RES/icon.icns"
+# Native Icon Composer asset; keep the original icon.icns for unchanged in-app illustrations.
+ASSET_PARTIAL="$(mktemp /tmp/downer-icon-partial.XXXXXX)"
+xcrun actool assets/AppIcon.icon --compile "$RES" --platform macosx --minimum-deployment-target 13.0 --app-icon AppIcon --output-partial-info-plist "$ASSET_PARTIAL" --output-format human-readable-text --notices --warnings
+/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$ASSET_PARTIAL" | grep -qx AppIcon
+rm -f "$ASSET_PARTIAL"
 
 # --- Python 运行时（应用 3.15 / 引擎 3.14）---
 PY315_SRC="$(brew --prefix python@3.15)/Frameworks/Python.framework/Versions/3.15"
@@ -105,7 +112,8 @@ for v in 3.15 3.14; do
 done
 
 # --- 启动器（原生 arm64，只用包内组件）---
-clang -arch arm64 -mmacosx-version-min=13.0 -O2 launcher.c -o "$C/MacOS/Downer"
+clang -arch arm64 -mmacosx-version-min=13.0 -O2 launcher.c "$RES/runtime/python3.15/Python" -o "$C/MacOS/Downer"
+install_name_tool -change "@loader_path/Python" "@executable_path/../Resources/runtime/python3.15/Python" "$C/MacOS/Downer"
 chmod +x "$C/MacOS/Downer" "$RES/bin/deno" "$RES/bin/ffmpeg" "$RES/bin/ffprobe"
 
 cat > "$C/Info.plist" <<'EOF'
@@ -115,9 +123,10 @@ cat > "$C/Info.plist" <<'EOF'
 <key>CFBundleName</key><string>Downer</string>
 <key>CFBundleIdentifier</key><string>cn.yohal.DownerQt</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleIconFile</key><string>icon.icns</string>
+<key>CFBundleIconFile</key><string>AppIcon</string>
+<key>CFBundleIconName</key><string>AppIcon</string>
 <key>CFBundleShortVersionString</key><string>3.2.0</string>
-<key>CFBundleVersion</key><string>6</string>
+<key>CFBundleVersion</key><string>8</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>LSMinimumSystemVersion</key><string>13.0</string>
 </dict></plist>

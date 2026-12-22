@@ -12,7 +12,8 @@ from PySide6.QtCore import QObject,Signal,Property,Slot,QUrl,QProcess,QTimer,QPr
 from PySide6.QtWidgets import QApplication,QFileDialog
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtWebView import QtWebView
-from PySide6.QtGui import QDesktopServices,QIcon
+from PySide6.QtGui import QDesktopServices,QIcon,QImage
+from PySide6.QtQuick import QQuickImageProvider
 root=Path(__file__).resolve().parent
 store=Path.home()/'Library/Application Support/DownerQt/state.json'
 # 自包含包布局：Downer.app/Contents/Resources/{runtime,bin,lib,site-packages,engine-site-packages}
@@ -342,14 +343,27 @@ class Backend(QObject):
   self.save()
  def stop(self):
   if self.active:self.stopping=True;self.p.terminate();self.p.waitForFinished(2000)
+class BrandIconProvider(QQuickImageProvider):
+ # Use the same bundled macOS icon for in-app illustrations, without setting the Dock icon.
+ def __init__(self):
+  super().__init__(QQuickImageProvider.Image)
+  icon=root/'icon.icns'
+  if not icon.exists():icon=root/'assets/downer-app-icon.icns'
+  self.image=QIcon(str(icon)).pixmap(1024,1024).toImage()
+  if self.image.isNull():raise RuntimeError('Downer app icon could not be loaded')
+ def requestImage(self,id,size,requestedSize):
+  if id!='downer':return QImage()
+  if size is not None:
+   size.setWidth(self.image.width());size.setHeight(self.image.height())
+  return self.image
 if __name__=='__main__':
  QtWebView.initialize()
  app=QApplication(['Downer'])
  app.setApplicationName('Downer')
  app.setApplicationVersion("3.2.0")
- app.setWindowIcon(QIcon(str(root/"ui/Downer.png")))
  backend=Backend()
  engine=QQmlApplicationEngine()
+ engine.addImageProvider("brand",BrandIconProvider())
  engine.rootContext().setContextProperty('api',backend)
  engine.load(QUrl.fromLocalFile(str(root/'ui/Main.qml')))
  if not engine.rootObjects():sys.exit(1)
